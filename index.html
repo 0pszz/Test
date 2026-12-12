@@ -1,3 +1,322 @@
+``` html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الرصيد والحسابات</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: #4338ca;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+        }
+
+        header p {
+            color: #c7d2fe;
+            font-size: 0.85rem;
+        }
+
+        .btn-export {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-right: 4px solid #4338ca;
+        }
+
+        .stat-card.emerald { border-right-color: #10b981; }
+        .stat-card.amber { border-right-color: #f59e0b; }
+        .stat-card.rose { border-right-color: #ef4444; }
+
+        .stat-card span {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .stat-card p {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-container h2 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            padding: 8px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            outline: none;
+            background-color: white;
+        }
+
+        .btn-submit {
+            background-color: #4338ca;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        .table-header {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #f3f4f6;
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: #4b5563;
+        }
+
+        .btn-delete {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <div>
+                <h1>نظام إدارة الرصيد والحسابات</h1>
+                <p>إدخال ومتابعة الحسابات واليوميات بسهولة</p>
+            </div>
+            <button onclick="exportToCSV()" class="btn-export">تصدير إلى Excel (CSV)</button>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span>إجمالي المبلغ الصافي</span>
+                <p id="totalNet" style="color: #4338ca;">0</p>
+            </div>
+            <div class="stat-card emerald">
+                <span>إجمالي المبالغ</span>
+                <p id="totalAmount" style="color: #10b981;">0</p>
+            </div>
+            <div class="stat-card amber">
+                <span>إجمالي السحوبات</span>
+                <p id="totalWithdrawals" style="color: #f59e0b;">0</p>
+            </div>
+            <div class="stat-card rose">
+                <span>إجمالي الديون والنقص</span>
+                <p id="totalDebt" style="color: #ef4444;">0</p>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <h2>إضافة عملية جديدة</h2>
+            <form id="dataForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>نوع البطاقة / الرصيد</label>
+                        <select id="balance" required>
+                            <option value="" disabled selected>اختر نوع البطاقة</option>
+                            <option value="اسيا ابو الخمسه">اسيا ابو الخمسه</option>
+                            <option value="اسيا ابو العشرة">اسيا ابو العشرة</option>
+                            <option value="اسيا ابو الخمسه وعشرين">اسيا ابو الخمسه وعشرين</option>
+                            <option value="زين ابو الخمسه">زين ابو الخمسه</option>
+                            <option value="زين ابو العشرة">زين ابو العشرة</option>
+                            <option value="اثير ابو الخمسه وعشرين">اثير ابو الخمسه وعشرين</option>
+                            <option value="دقائق">دقائق</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>المبلغ</label>
+                        <input type="number" step="0.01" id="amount" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>الوقت</label>
+                        <input type="time" id="time">
+                    </div>
+                    <div class="form-group">
+                        <label>المجموع</label>
+                        <input type="number" step="0.01" id="total" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>المبلغ السابق</label>
+                        <input type="number" step="0.01" id="prevAmount" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>السحوبات</label>
+                        <input type="number" step="0.01" id="withdrawals" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>المبلغ الصافي</label>
+                        <input type="number" step="0.01" id="netAmount" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>النقص</label>
+                        <input type="number" step="0.01" id="shortage" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>الدين</label>
+                        <input type="number" step="0.01" id="debt" placeholder="0.00">
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">حفظ البيانات</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <h2>سجل البيانات المدخلة</h2>
+                <button onclick="clearAllData()" style="color: #dc2626; border: none; background: none; cursor: pointer; font-weight: bold;">حذف الكل</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>الرصيد</th>
+                        <th>المبلغ</th>
+                        <th>الوقت</th>
+                        <th>المجموع</th>
+                        <th>المبلغ السابق</th>
+                        <th>السحوبات</th>
+                        <th>الصافي</th>
+                        <th>النقص</th>
+                        <th>الدين</th>
+                        <th>إجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTable">
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        var records = JSON.parse(localStorage.getItem('records')) || [
+            { balance: 'زين ابو الخمسه', amount: 5.5, time: '11:17', total: 16.5, prevAmount: 109.5, withdrawals: 0, netAmount: 126, shortage: 0, debt: 0 }
+        ];
+
+        document.getElementById('dataForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var newRecord = {
+                balance: document.getElementById('balance').value,
+                amount: parseFloat(document.getElementById('amount').value) || 0,
+                time: document.getElementById('time').value || new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'}),
+                total: parseFloat(document.getElementById('total').value) || 0,
+                prevAmount: parseFloat(document.getElementById('prevAmount').value) || 0,
+                withdrawals: parseFloat(document.getElementById('withdrawals').value) || 0,
+                netAmount: parseFloat(document.getElementById('netAmount').value) || 0,
+                shortage: parseFloat(document.getElementById('shortage').value) || 0,
+                debt: parseFloat(document.getElementById('debt').value) || 0
+            };
+
+            records.push(newRecord);
+            saveAndRender();
+            this.reset();
+        });
 
         function renderTable() {
             var tbody = document.getElementById('dataTable');
