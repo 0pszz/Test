@@ -1,0 +1,73 @@
+
+        function renderTable() {
+            var tbody = document.getElementById('dataTable');
+            tbody.innerHTML = '';
+
+            var totalNet = 0, totalAmt = 0, totalWith = 0, totalDebt = 0;
+
+            for (var i = 0; i < records.length; i++) {
+                var rec = records[i];
+                totalNet += rec.netAmount;
+                totalAmt += rec.amount;
+                totalWith += rec.withdrawals;
+                totalDebt += (rec.debt + rec.shortage);
+
+                var row = '<tr>' +
+                    '<td>' + (i + 1) + '</td>' +
+                    '<td style="font-weight:bold; color:#4338ca;">' + rec.balance + '</td>' +
+                    '<td>' + rec.amount + '</td>' +
+                    '<td>' + (rec.time || '-') + '</td>' +
+                    '<td>' + (rec.total || '-') + '</td>' +
+                    '<td>' + (rec.prevAmount || '-') + '</td>' +
+                    '<td style="color:#f59e0b;">' + (rec.withdrawals || '-') + '</td>' +
+                    '<td style="color:#10b981; font-weight:bold;">' + (rec.netAmount || '-') + '</td>' +
+                    '<td style="color:#ef4444;">' + (rec.shortage || '-') + '</td>' +
+                    '<td style="color:#dc2626;">' + (rec.debt || '-') + '</td>' +
+                    '<td><button onclick="deleteRecord(' + i + ')" class="btn-delete">حذف</button></td>' +
+                '</tr>';
+                tbody.innerHTML += row;
+            }
+
+            document.getElementById('totalNet').innerText = totalNet.toLocaleString();
+            document.getElementById('totalAmount').innerText = totalAmt.toLocaleString();
+            document.getElementById('totalWithdrawals').innerText = totalWith.toLocaleString();
+            document.getElementById('totalDebt').innerText = totalDebt.toLocaleString();
+        }
+
+        function deleteRecord(index) {
+            records.splice(index, 1);
+            saveAndRender();
+        }
+
+        function clearAllData() {
+            if (confirm('هل أنت تأكد من حذف جميع البيانات؟')) {
+                records = [];
+                saveAndRender();
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('records', JSON.stringify(records));
+            renderTable();
+        }
+
+        function exportToCSV() {
+            if (records.length === 0) return alert('لا توجد بيانات للتصدير');
+            var csvContent = "\uFEFFالرصيد,المبلغ,الوقت,المجموع,المبلغ السابق,السحوبات,المبلغ الصافي,النقص,الدين\n";
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                csvContent += r.balance + ',' + r.amount + ',' + r.time + ',' + r.total + ',' + r.prevAmount + ',' + r.withdrawals + ',' + r.netAmount + ',' + r.shortage + ',' + r.debt + '\n';
+            }
+            var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            var link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "حسابات_الرصيد.csv";
+            link.click();
+        }
+
+        renderTable();
+    </script>
+</body>
+</html>
+
+```
